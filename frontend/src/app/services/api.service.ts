@@ -304,6 +304,14 @@ export class ApiService {
     return this.httpClient.get<any>(this.apiBaseUrl + this.apiBasePath + `/api/v1/mining/pool/${slug}/hashrate`);
   }
 
+  getPoolByAddress$(address: string): Observable<{name: string, slug: string, unique_id: number} | null> {
+    return this.httpClient.get<{name: string, slug: string, unique_id: number}>(
+      this.apiBaseUrl + this.apiBasePath + `/api/v1/mining/pool-by-address/${address}`
+    ).pipe(
+      catchError(() => of(null))
+    );
+  }
+
   getPoolBlocks$(slug: string, fromHeight: number): Observable<BlockExtended[]> {
     return this.httpClient.get<BlockExtended[]>(
         this.apiBaseUrl + this.apiBasePath + `/api/v1/mining/pool/${slug}/blocks` +

@@ -21,6 +21,7 @@ class MiningRoutes {
       .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks', this.$getPoolBlocks)
       .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug/blocks/:height', this.$getPoolBlocks)
       .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool/:slug', this.$getPool)
+      .get(config.MEMPOOL.API_URL_PREFIX + 'mining/pool-by-address/:address', this.$getPoolByAddress)
       .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/pools/:interval', this.$getPoolsHistoricalHashrate)
       .get(config.MEMPOOL.API_URL_PREFIX + 'mining/hashrate/:interval', this.$getHistoricalHashrate)
       .get(config.MEMPOOL.API_URL_PREFIX + 'mining/difficulty-adjustments', this.$getDifficultyAdjustments)
@@ -89,6 +90,22 @@ class MiningRoutes {
       } else {
         handleError(req, res, 500, 'Failed to get pool');
       }
+    }
+  }
+
+  private async $getPoolByAddress(req: Request, res: Response): Promise<void> {
+    try {
+      const pool = await mining.$getPoolByAddress(req.params.address);
+      res.header('Pragma', 'public');
+      res.header('Cache-control', 'public');
+      res.setHeader('Expires', new Date(Date.now() + 1000 * 3600).toUTCString());
+      if (pool) {
+        res.json(pool);
+      } else {
+        res.status(204).send();
+      }
+    } catch (e) {
+      handleError(req, res, 500, 'Failed to get pool by address');
     }
   }
 

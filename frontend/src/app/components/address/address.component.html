@@ -36,6 +36,9 @@
                   <tr><ng-container *ngTemplateOutlet="volumeRow"></ng-container></tr>
                 }
                 <tr><ng-container *ngTemplateOutlet="typeRow"></ng-container></tr>
+                @if (miningPool) {
+                  <tr><ng-container *ngTemplateOutlet="miningPoolRow"></ng-container></tr>
+                }
               </tbody>
             </table>
           </div>
@@ -62,10 +65,17 @@
                     <ng-container *ngTemplateOutlet="volumeRow"></ng-container>
                   } @else {
                     <ng-container *ngTemplateOutlet="emptyTd"></ng-container>
-                  }                  
+                  }
                   <ng-container *ngTemplateOutlet="spacerCell"></ng-container>
                   <ng-container *ngTemplateOutlet="typeRow"></ng-container>
                 </tr>
+                @if (miningPool) {
+                  <tr>
+                    <ng-container *ngTemplateOutlet="miningPoolRow"></ng-container>
+                    <ng-container *ngTemplateOutlet="spacerCell"></ng-container>
+                    <ng-container *ngTemplateOutlet="emptyTd"></ng-container>
+                  </tr>
+                }
               </tbody>
             </table>
           </div>
@@ -329,6 +339,18 @@
       <app-truncate [text]="addressInfo.unconfidential" [lastChars]="8" [textAlign]="isMobile ? 'end' : 'start'" [link]="['/address/' | relativeUrl, addressInfo.unconfidential]">
         <app-clipboard [text]="addressInfo.unconfidential"></app-clipboard>
       </app-truncate>
+    </td>
+  </ng-container>
+</ng-template>
+
+<ng-template #miningPoolRow>
+  <ng-container *ngIf="miningPool">
+    <td i18n="address.mining-pool">Mining Pool</td>
+    <td>
+      <a [routerLink]="['/mining/pool' | relativeUrl, miningPool.slug]" class="badge badge-primary" style="color: #FFF;">
+        <img class="pool-logo" [src]="'/resources/mining-pools/' + miningPool.slug + '.svg'" onError="this.src = '/resources/mining-pools/default.svg'" [alt]="'Logo of ' + miningPool.name + ' mining pool'">
+        {{ miningPool.name }}
+      </a>
     </td>
   </ng-container>
 </ng-template>

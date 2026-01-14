@@ -133,6 +133,7 @@ export class AddressComponent implements OnInit, OnDestroy {
   mempoolStats: AddressStats;
 
   exampleChannel?: any;
+  miningPool: { name: string, slug: string, unique_id: number } | null = null;
 
   now = Date.now() / 1000;
   balancePeriod: 'all' | '1m' = 'all';
@@ -191,6 +192,7 @@ export class AddressComponent implements OnInit, OnDestroy {
           this.utxos = null;
           this.addressInfo = null;
           this.exampleChannel = null;
+          this.miningPool = null;
           this.tapTreeIncomplete = false;
           this.taprootPsbtExpanded = false;
           this.psbtForm?.reset({ psbt: '', tapleaf: '', taptree: '', ikey: '' });
@@ -239,6 +241,13 @@ export class AddressComponent implements OnInit, OnDestroy {
               });
           } else {
             this.websocketService.startTrackAddress(address.address);
+          }
+          // Check if address belongs to a known mining pool
+          if (this.stateService.network === '' && this.stateService.env.MINING_DASHBOARD) {
+            this.apiService.getPoolByAddress$(address.address)
+              .subscribe((pool) => {
+                this.miningPool = pool;
+              });
           }
         }),
         switchMap((address) => {
