@@ -647,6 +647,29 @@ class Mining {
     return rows as {name: string, slug: string, unique_id: number}[];
   }
 
+  /**
+   * Get pool info by address
+   */
+  public async $getPoolByAddress(address: string): Promise<{name: string, slug: string, unique_id: number} | null> {
+    if (['testnet', 'signet', 'testnet4'].includes(config.MEMPOOL.NETWORK)) {
+      return null; // pools-v2.json only contains mainnet addresses
+    }
+
+    const [rows]: any[] = await database.query(`
+      SELECT
+        name,
+        slug,
+        unique_id
+      FROM pools
+      WHERE JSON_CONTAINS(addresses, ?)
+    `, [JSON.stringify(address)]);
+
+    if (rows.length > 0) {
+      return rows[0];
+    }
+    return null;
+  }
+
   private getDateMidnight(date: Date): Date {
     date.setUTCHours(0);
     date.setUTCMinutes(0);
